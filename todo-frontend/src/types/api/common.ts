@@ -1,0 +1,15 @@
+export interface Response<T> {
+  data: T | null;
+  isSuccess: boolean;
+  message: string;
+  statusCode: number;
+  errors: string[] | null;
+}
+
+export interface PaginatedResult<T>{
+    items: T[];
+    totalCount: number;
+    pageSize: number;
+    pageNumber: number;
+    totalPage: number;
+}
