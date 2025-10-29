@@ -5,6 +5,10 @@ export interface Register{
     password: string;
 }
 
+export interface RegisterForm extends Register{
+    confirmPassword: string;
+}
+
 export interface Login{
     email: string;
     password: string;
