@@ -1,20 +1,50 @@
 import { useForm, type SubmitHandler } from "react-hook-form";
-import type { RegisterForm } from "../types/api/auth";
-import { Link } from "react-router-dom";
+import type { Register } from "../types/api/auth";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../services/authService";
+import { toast } from "react-hot-toast";
+import { useState } from "react";
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
+
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm<RegisterForm>();
+  } = useForm<Register>();
 
-  const onSubmit: SubmitHandler<RegisterForm> = (data) => {
-    console.log(data);
+  const onSubmit: SubmitHandler<Register> = async (data) => {
+    setIsLoading(true);
+
+    try {
+      const response = await registerUser(data);
+
+      if (response.isSuccess) {
+        toast.success("Registration successful! You can now log in.");
+
+        setTimeout(() => {
+          navigate("/login");
+        }, 1500);
+      } else {
+        const errorMsg = response.errors?.join("\n") || response.message;
+        toast.error(`Registration failed: ${errorMsg}`);
+      }
+    } catch (error: any) {
+      console.error(error);
+      const errorMsg =
+        error.response?.data?.message ||
+        error.message ||
+        "An unexpected error occurred";
+      toast.error(`Error: ${errorMsg}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const nameRegex = /^[a-zA-Z\s\-']+$/;
+  const nameRegex = /^[\p{L}\s\-']+$/u;
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   const passwordRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
@@ -189,9 +219,10 @@ const RegisterPage = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full cursor-pointer bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-offset-2 transition-colors font-medium"
+            disabled={isLoading}
+            className="w-full cursor-pointer bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-offset-2 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Create Account
+            {isLoading ? "Loading..." : "Create Account"}
           </button>
 
           {/* Login Link */}
