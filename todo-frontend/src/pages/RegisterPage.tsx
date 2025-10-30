@@ -35,7 +35,7 @@ const RegisterPage = () => {
     } catch (error: any) {
       console.error(error);
       const errorMsg =
-        error.response?.data?.message ||
+        error.response?.data?.errors ||
         error.message ||
         "An unexpected error occurred";
       toast.error(`Error: ${errorMsg}`);
