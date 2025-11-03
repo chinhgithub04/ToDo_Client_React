@@ -11,5 +11,5 @@ export interface PaginatedResult<T>{
     totalCount: number;
     pageSize: number;
     pageNumber: number;
-    totalPage: number;
+    totalPages: number;
 }
