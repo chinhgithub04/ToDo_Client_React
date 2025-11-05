@@ -1,3 +1,6 @@
+import type { PaginationQuery } from "../api/common";
+import type { Priority, SortBy, SortOrder } from "../enums";
+
 export interface TodoItem{
     id: string;
     title: string;
@@ -9,7 +12,7 @@ export interface CreateTodoItem{
     description: string | null;
     categoryId: string | null;
     dueDate: string | null;
-    priority: number;
+    priority: Priority;
 }
 
 export interface UpdateTodoItem{
@@ -18,7 +21,7 @@ export interface UpdateTodoItem{
     isCompleted: boolean | null;
     categoryId: string | null;
     dueDate: string | null;
-    priority: number | null;
+    priority: Priority | null;
 }
 
 export interface DetailTodoItem{
@@ -29,5 +32,15 @@ export interface DetailTodoItem{
     categoryId: string | null;
     categoryName: string | null;
     dueDate: string | null;
-    priority: number;
+    priority: Priority;
+}
+
+export interface TodoItemQueryParameters extends PaginationQuery{
+    isCompleted?: boolean;
+    categoryId?: string;
+    searchTerm?: string;
+    priority?: Priority;
+    isOverDue?: boolean;
+    sortBy?: SortBy;
+    sortOrder?: SortOrder;
 }
