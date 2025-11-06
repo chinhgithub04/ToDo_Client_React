@@ -13,12 +13,14 @@ import type {
   TodoItemQueryParameters,
 } from "../types/entities/todoItem";
 import toast from "react-hot-toast";
+import CreateTodoModal from "../components/CreateTodoModal";
 
 const TodoListPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategoryId, setSelectedCategoryId] = useState<
     string | undefined
   >(undefined);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -142,6 +144,23 @@ const TodoListPage = () => {
             <h2 className="text-xl font-semibold">
               Todo Items ({todoData?.totalCount || 0})
             </h2>
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors flex items-center space-x-2"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path d="M12 4v16m8-8H4"></path>
+              </svg>
+              <span>Add Todo</span>
+            </button>
           </div>
 
           {/* Todo Items List */}
@@ -276,6 +295,13 @@ const TodoListPage = () => {
           )}
         </div>
       </div>
+
+      {/* Create Todo Modal */}
+      <CreateTodoModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        categories={categories}
+      />
     </div>
   );
 };
