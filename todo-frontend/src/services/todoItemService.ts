@@ -1,6 +1,6 @@
 import apiClient from "./apiClient";
 import type { Response, PaginatedResult } from "../types/api/common";
-import type { TodoItem, TodoItemQueryParameters } from "../types/entities/todoItem";
+import type { TodoItem, UpdateTodoItem, DetailTodoItem, TodoItemQueryParameters } from "../types/entities/todoItem";
 
 export const getTodoItems = async (params: TodoItemQueryParameters): Promise<PaginatedResult<TodoItem>> => {
     try{
@@ -18,4 +18,20 @@ export const getTodoItems = async (params: TodoItemQueryParameters): Promise<Pag
         console.log(error);
         throw error;
     }
+};
+
+export const updateTodoItem = async ({ id, data }: { id: string, data: UpdateTodoItem }): Promise<DetailTodoItem> => {
+  try{
+    const response = await apiClient.patch<Response<DetailTodoItem>>(`/todoItems/${id}`, data);
+
+    if (response.data.isSuccess && response.data.data) {
+        return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to update todo item');
+  }
+  catch(error){
+    console.log(error);
+    throw error;
+  }
 };

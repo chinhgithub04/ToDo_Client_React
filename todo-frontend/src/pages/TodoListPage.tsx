@@ -1,18 +1,52 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
 import { getCategories } from "../services/categoryService";
-import { getTodoItems } from "../services/todoItemService";
+import { getTodoItems, updateTodoItem } from "../services/todoItemService";
 import type { Category } from "../types/entities/category";
 import type {
   TodoItem,
   TodoItemQueryParameters,
 } from "../types/entities/todoItem";
+import toast from "react-hot-toast";
 
 const TodoListPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategoryId, setSelectedCategoryId] = useState<
     string | undefined
   >(undefined);
+
+  const queryClient = useQueryClient();
+
+  const updateTodoMutation = useMutation({
+    mutationFn: updateTodoItem,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["todoItems"] });
+      toast.success("1 task completed!");
+    },
+
+    onError: (error: Error) => {
+      toast.error(`Update failed: ${error.message}`);
+    },
+  });
+
+  const handleToggleComplete = (todoId: string, currentStatus: boolean) => {
+    updateTodoMutation.mutate({
+      id: todoId,
+      data: {
+        isCompleted: !currentStatus,
+        title: null,
+        description: null,
+        categoryId: null,
+        dueDate: null,
+        priority: null,
+      },
+    });
+  };
 
   const {
     data: categoriesData,
@@ -127,15 +161,58 @@ const TodoListPage = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span
-                    className={`font-medium ${
-                      todo.isCompleted
-                        ? "line-through text-gray-500"
-                        : "text-gray-900"
-                    }`}
-                  >
-                    {todo.title}
-                  </span>
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={() =>
+                        handleToggleComplete(todo.id, todo.isCompleted)
+                      }
+                      className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-all duration-200 group ${
+                        todo.isCompleted
+                          ? "bg-green-500 border-green-500"
+                          : "border-gray-300 hover:border-green-400 hover:bg-green-50"
+                      } ${
+                        updateTodoMutation.isPending &&
+                        updateTodoMutation.variables?.id === todo.id
+                          ? "opacity-50 cursor-not-allowed"
+                          : ""
+                      }`}
+                    >
+                      {todo.isCompleted ? (
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      ) : (
+                        <svg
+                          className="w-4 h-4 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M5 13l4 4L19 7"></path>
+                        </svg>
+                      )}
+                    </button>
+                    <span
+                      className={`font-medium ${
+                        todo.isCompleted
+                          ? "line-through text-gray-500"
+                          : "text-gray-900"
+                      }`}
+                    >
+                      {todo.title}
+                    </span>
+                  </div>
                   <span
                     className={`px-2 py-1 rounded-full text-xs font-medium ${
                       todo.isCompleted
