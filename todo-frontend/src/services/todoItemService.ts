@@ -51,3 +51,19 @@ export const updateTodoItem = async ({ id, data }: { id: string, data: UpdateTod
     throw error;
   }
 };
+
+export const deleteTodoItem = async (id: string): Promise<void> => {
+  try{
+    const response = await apiClient.delete<Response<null>>(`/todoItems/${id}`);
+
+    if (response.status === 204){
+      return;
+    }
+    
+    throw new Error('Failed to delete todo item: ' + response.status);
+  }
+  catch(error){
+    console.log(error);
+    throw error;
+  }
+}

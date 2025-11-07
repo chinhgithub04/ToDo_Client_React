@@ -14,6 +14,7 @@ import type {
 } from "../types/entities/todoItem";
 import toast from "react-hot-toast";
 import CreateTodoModal from "../components/CreateTodoModal";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 
 const TodoListPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -21,6 +22,8 @@ const TodoListPage = () => {
     string | undefined
   >(undefined);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [todoToDelete, setTodoToDelete] = useState<TodoItem | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -48,6 +51,16 @@ const TodoListPage = () => {
         priority: null,
       },
     });
+  };
+
+  const handleDeleteClick = (todo: TodoItem) => {
+    setTodoToDelete(todo);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setTodoToDelete(null);
   };
 
   const {
@@ -232,15 +245,34 @@ const TodoListPage = () => {
                       {todo.title}
                     </span>
                   </div>
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      todo.isCompleted
-                        ? "bg-green-100 text-green-800"
-                        : "bg-yellow-100 text-yellow-800"
-                    }`}
-                  >
-                    {todo.isCompleted ? "Completed" : "Pending"}
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        todo.isCompleted
+                          ? "bg-green-100 text-green-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }`}
+                    >
+                      {todo.isCompleted ? "Completed" : "Pending"}
+                    </span>
+                    <button
+                      onClick={() => handleDeleteClick(todo)}
+                      className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                      title="Delete todo"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -301,6 +333,13 @@ const TodoListPage = () => {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         categories={categories}
+      />
+
+      {/* Confirm Delete Modal */}
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        todoItem={todoToDelete}
       />
     </div>
   );
