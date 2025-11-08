@@ -5,6 +5,7 @@ import RegisterPage from "./pages/RegisterPage";
 import { Toaster } from "react-hot-toast";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Sidebar from "./components/Sidebar";
 
 function App() {
   return (
@@ -17,7 +18,9 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<TodoListPage />} />
+          <Route element={<Sidebar />}>
+            <Route path="/" element={<TodoListPage />} />
+          </Route>
         </Route>
       </Routes>
     </>
