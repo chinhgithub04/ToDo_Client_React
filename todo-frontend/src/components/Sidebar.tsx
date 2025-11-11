@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import {
   ListBulletIcon,
@@ -16,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const Sidebar = () => {
   const { auth, setAuth } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const queryClient = useQueryClient();
 
@@ -30,40 +31,28 @@ const Sidebar = () => {
       name: "My Todo",
       icon: ListBulletIcon,
       path: "/",
-      current: true,
     },
     {
       name: "Today",
       icon: CalendarDaysIcon,
       path: "/today",
-      current: false,
     },
     {
       name: "Upcoming",
       icon: ClockIcon,
       path: "/upcoming",
-      current: false,
     },
     {
       name: "Categories",
       icon: FolderIcon,
       path: "/categories",
-      current: false,
     },
     {
       name: "Completed",
       icon: CheckCircleIcon,
       path: "/completed",
-      current: false,
     },
   ];
-
-  const handleNavigation = (path: string) => {
-    if (path === "/") {
-      navigate(path);
-    }
-    setIsMobileMenuOpen(false);
-  };
 
   const getUserInitials = () => {
     if (auth?.email) {
@@ -92,23 +81,25 @@ const Sidebar = () => {
       <nav className="flex-1 px-4 pb-4 space-y-1">
         {menuItems.map((item) => {
           const Icon = item.icon;
+          const isActive = location.pathname === item.path;
           return (
-            <button
+            <Link
               key={item.name}
-              onClick={() => handleNavigation(item.path)}
+              to={item.path}
+              onClick={() => setIsMobileMenuOpen(false)}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                item.current
+                isActive
                   ? "bg-blue-50 text-blue-700 border border-blue-200"
                   : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
               }`}
             >
               <Icon
                 className={`h-5 w-5 ${
-                  item.current ? "text-blue-600" : "text-gray-400"
+                  isActive ? "text-blue-600" : "text-gray-400"
                 }`}
               />
               {item.name}
-            </button>
+            </Link>
           );
         })}
       </nav>

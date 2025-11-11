@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { getCategories } from "../services/categoryService";
 import { getTodoItems, updateTodoItem } from "../services/todoItemService";
 import type { Category } from "../types/entities/category";
@@ -15,8 +16,10 @@ import type {
 import toast from "react-hot-toast";
 import CreateTodoModal from "../components/CreateTodoModal";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
+import TodoList from "../components/todo/TodoList";
 
 const TodoListPage = () => {
+  const { view } = useParams<{ view?: string }>();
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategoryId, setSelectedCategoryId] = useState<
     string | undefined
@@ -26,6 +29,48 @@ const TodoListPage = () => {
   const [todoToDelete, setTodoToDelete] = useState<TodoItem | null>(null);
 
   const queryClient = useQueryClient();
+
+  // Determine page title and filter based on route
+  const getPageConfig = () => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    switch (view) {
+      case "today":
+        return {
+          title: "Today's Tasks",
+          filter: { 
+            isCompleted: false,
+          },
+        };
+      case "upcoming":
+        return {
+          title: "Upcoming Tasks",
+          filter: { 
+            isCompleted: false,
+          },
+        };
+      case "completed":
+        return {
+          title: "Completed Tasks",
+          filter: {
+            isCompleted: true,
+          },
+        };
+      case "categories":
+        return {
+          title: "Categories",
+          filter: {},
+        };
+      default:
+        return {
+          title: "My Todo List",
+          filter: {},
+        };
+    }
+  };
+
+  const pageConfig = getPageConfig();
 
   const updateTodoMutation = useMutation({
     mutationFn: updateTodoItem,
@@ -77,6 +122,7 @@ const TodoListPage = () => {
     pageNumber: currentPage,
     pageSize: 10,
     categoryId: selectedCategoryId,
+    ...pageConfig.filter,
   };
 
   const {
@@ -85,7 +131,7 @@ const TodoListPage = () => {
     isError: todoError,
     error: todoErrorMsg,
   } = useQuery({
-    queryKey: ["todoItems", currentPage, selectedCategoryId],
+    queryKey: ["todoItems", currentPage, selectedCategoryId, view],
     queryFn: () => getTodoItems(todoParams),
     placeholderData: keepPreviousData,
   });
@@ -109,7 +155,7 @@ const TodoListPage = () => {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">My Todo List</h1>
+      <h1 className="text-3xl font-bold mb-8">{pageConfig.title}</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Categories Section */}
@@ -177,106 +223,13 @@ const TodoListPage = () => {
           </div>
 
           {/* Todo Items List */}
-          <div className="space-y-3 mb-6">
-            {todoItems.length === 0 && (
-              <div className="text-gray-500 italic text-center py-8">
-                No todo items found.
-              </div>
-            )}
-            {todoItems.map((todo: TodoItem) => (
-              <div
-                key={todo.id}
-                className={`p-4 rounded-lg border transition-colors ${
-                  todo.isCompleted
-                    ? "bg-green-50 border-green-200"
-                    : "bg-white border-gray-200 hover:border-gray-300"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <button
-                      onClick={() =>
-                        handleToggleComplete(todo.id, todo.isCompleted)
-                      }
-                      className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-all duration-200 group ${
-                        todo.isCompleted
-                          ? "bg-green-500 border-green-500"
-                          : "border-gray-300 hover:border-green-400 hover:bg-green-50"
-                      } ${
-                        updateTodoMutation.isPending &&
-                        updateTodoMutation.variables?.id === todo.id
-                          ? "opacity-50 cursor-not-allowed"
-                          : ""
-                      }`}
-                    >
-                      {todo.isCompleted ? (
-                        <svg
-                          className="w-4 h-4 text-white"
-                          fill="none"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path d="M5 13l4 4L19 7"></path>
-                        </svg>
-                      ) : (
-                        <svg
-                          className="w-4 h-4 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                          fill="none"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path d="M5 13l4 4L19 7"></path>
-                        </svg>
-                      )}
-                    </button>
-                    <span
-                      className={`font-medium ${
-                        todo.isCompleted
-                          ? "line-through text-gray-500"
-                          : "text-gray-900"
-                      }`}
-                    >
-                      {todo.title}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        todo.isCompleted
-                          ? "bg-green-100 text-green-800"
-                          : "bg-yellow-100 text-yellow-800"
-                      }`}
-                    >
-                      {todo.isCompleted ? "Completed" : "Pending"}
-                    </span>
-                    <button
-                      onClick={() => handleDeleteClick(todo)}
-                      className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
-                      title="Delete todo"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TodoList
+            todos={todoItems}
+            onToggleComplete={handleToggleComplete}
+            onDelete={handleDeleteClick}
+            isUpdating={updateTodoMutation.isPending}
+            updatingTodoId={updateTodoMutation.variables?.id}
+          />
 
           {/* Pagination */}
           {todoData && todoData.totalPages > 1 && (

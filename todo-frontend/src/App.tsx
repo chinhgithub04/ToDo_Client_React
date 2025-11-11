@@ -20,6 +20,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Sidebar />}>
             <Route path="/" element={<TodoListPage />} />
+            <Route path="/:view" element={<TodoListPage />} />
           </Route>
         </Route>
       </Routes>
