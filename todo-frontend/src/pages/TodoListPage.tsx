@@ -10,7 +10,7 @@ import { getCategories } from "../services/categoryService";
 import { getTodoItems, updateTodoItem } from "../services/todoItemService";
 import type { Category } from "../types/entities/category";
 import type {
-  TodoItem,
+  TodoItemList,
   TodoItemQueryParameters,
 } from "../types/entities/todoItem";
 import toast from "react-hot-toast";
@@ -28,8 +28,8 @@ const TodoListPage = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [todoToDelete, setTodoToDelete] = useState<TodoItem | null>(null);
-  const [todoToEdit, setTodoToEdit] = useState<TodoItem | null>(null);
+  const [todoToDelete, setTodoToDelete] = useState<TodoItemList | null>(null);
+  const [todoToEdit, setTodoToEdit] = useState<TodoItemList | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -92,21 +92,16 @@ const TodoListPage = () => {
       id: todoId,
       data: {
         isCompleted: !currentStatus,
-        title: null,
-        description: null,
-        categoryId: null,
-        dueDate: null,
-        priority: null,
       },
     });
   };
 
-  const handleDeleteClick = (todo: TodoItem) => {
+  const handleDeleteClick = (todo: TodoItemList) => {
     setTodoToDelete(todo);
     setIsDeleteModalOpen(true);
   };
 
-  const handleEditClick = (todo: TodoItem) => {
+  const handleEditClick = (todo: TodoItemList) => {
     setTodoToEdit(todo);
     setIsEditModalOpen(true);
   };
