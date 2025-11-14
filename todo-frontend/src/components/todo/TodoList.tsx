@@ -5,6 +5,7 @@ interface TodoListProps {
   todos: TodoItemList[];
   onToggleComplete: (todoId: string, currentStatus: boolean) => void;
   onDelete: (todo: TodoItemList) => void;
+  onEdit: (todo: TodoItemList) => void;
   isUpdating?: boolean;
   updatingTodoId?: string;
 }
@@ -13,6 +14,7 @@ const TodoList = ({
   todos,
   onToggleComplete,
   onDelete,
+  onEdit,
   isUpdating = false,
   updatingTodoId,
 }: TodoListProps) => {
@@ -32,6 +34,7 @@ const TodoList = ({
           todo={todo}
           onToggleComplete={onToggleComplete}
           onDelete={onDelete}
+          onEdit={onEdit}
           isUpdating={isUpdating && updatingTodoId === todo.id}
         />
       ))}

@@ -4,6 +4,7 @@ interface TodoItemProps {
   todo: TodoItemList;
   onToggleComplete: (todoId: string, currentStatus: boolean) => void;
   onDelete: (todo: TodoItemList) => void;
+  onEdit: (todo: TodoItemList) => void;
   isUpdating?: boolean;
 }
 
@@ -11,6 +12,7 @@ const TodoItem = ({
   todo,
   onToggleComplete,
   onDelete,
+  onEdit,
   isUpdating = false,
 }: TodoItemProps) => {
   return (
@@ -163,6 +165,25 @@ const TodoItem = ({
           >
             {todo.isCompleted ? "Completed" : "Pending"}
           </span>
+
+          {/* Edit Button */}
+          <button
+            onClick={() => onEdit(todo)}
+            className="p-1.5 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors"
+            title="Edit todo"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+          </button>
 
           {/* Delete Button */}
           <button

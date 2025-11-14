@@ -1,9 +1,9 @@
 import { useForm, type SubmitHandler } from "react-hook-form";
-import type { Category } from "../types/entities/category";
-import type { CreateTodoItem } from "../types/entities/todoItem";
-import { Priority } from "../types/enums";
+import type { Category } from "../../types/entities/category";
+import type { CreateTodoItem } from "../../types/entities/todoItem";
+import { Priority } from "../../types/enums";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createTodoItem } from "../services/todoItemService";
+import { createTodoItem } from "../../services/todoItemService";
 import toast from "react-hot-toast";
 import {
   Dialog,

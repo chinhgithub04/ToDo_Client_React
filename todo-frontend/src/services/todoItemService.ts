@@ -20,6 +20,22 @@ export const getTodoItems = async (params: TodoItemQueryParameters): Promise<Pag
   }
 };
 
+export const getTodoItemById = async (id: string): Promise<DetailTodoItem> => {
+  try {
+    const response = await apiClient.get<Response<DetailTodoItem>>(`/todoItems/${id}`);
+
+    if (response.data.isSuccess && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(response.data.message || 'Failed to fetch todo item details')
+  }
+  catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
 export const createTodoItem = async (data: CreateTodoItem): Promise<DetailTodoItem> => {
   try {
     const response = await apiClient.post<Response<DetailTodoItem>>('/todoItems', data);
@@ -36,7 +52,7 @@ export const createTodoItem = async (data: CreateTodoItem): Promise<DetailTodoIt
   }
 };
 
-export const updateTodoItem = async ({ id, data }: { id: string, data: UpdateTodoItem }): Promise<DetailTodoItem> => {
+export const updateTodoItem = async ({ id, data }: { id: string, data: Partial<UpdateTodoItem> }): Promise<DetailTodoItem> => {
   try {
     const response = await apiClient.patch<Response<DetailTodoItem>>(`/todoItems/${id}`, data);
 

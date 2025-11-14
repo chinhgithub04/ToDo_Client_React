@@ -14,7 +14,8 @@ import type {
   TodoItemQueryParameters,
 } from "../types/entities/todoItem";
 import toast from "react-hot-toast";
-import CreateTodoModal from "../components/CreateTodoModal";
+import CreateTodoModal from "../components/todo/CreateTodoModal";
+import EditTodoModal from "../components/todo/EditTodoModal";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import TodoList from "../components/todo/TodoList";
 
@@ -25,8 +26,10 @@ const TodoListPage = () => {
     string | undefined
   >(undefined);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [todoToDelete, setTodoToDelete] = useState<TodoItem | null>(null);
+  const [todoToEdit, setTodoToEdit] = useState<TodoItem | null>(null);
 
   const queryClient = useQueryClient();
 
@@ -34,19 +37,19 @@ const TodoListPage = () => {
   const getPageConfig = () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
+
     switch (view) {
       case "today":
         return {
           title: "Today's Tasks",
-          filter: { 
+          filter: {
             isCompleted: false,
           },
         };
       case "upcoming":
         return {
           title: "Upcoming Tasks",
-          filter: { 
+          filter: {
             isCompleted: false,
           },
         };
@@ -103,9 +106,19 @@ const TodoListPage = () => {
     setIsDeleteModalOpen(true);
   };
 
+  const handleEditClick = (todo: TodoItem) => {
+    setTodoToEdit(todo);
+    setIsEditModalOpen(true);
+  };
+
   const handleCloseDeleteModal = () => {
     setIsDeleteModalOpen(false);
     setTodoToDelete(null);
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditModalOpen(false);
+    setTodoToEdit(null);
   };
 
   const {
@@ -227,6 +240,7 @@ const TodoListPage = () => {
             todos={todoItems}
             onToggleComplete={handleToggleComplete}
             onDelete={handleDeleteClick}
+            onEdit={handleEditClick}
             isUpdating={updateTodoMutation.isPending}
             updatingTodoId={updateTodoMutation.variables?.id}
           />
@@ -287,6 +301,16 @@ const TodoListPage = () => {
         onClose={() => setIsCreateModalOpen(false)}
         categories={categories}
       />
+
+      {/* Edit Todo Modal */}
+      {todoToEdit && (
+        <EditTodoModal
+          isOpen={isEditModalOpen}
+          onClose={handleCloseEditModal}
+          categories={categories}
+          todoId={todoToEdit.id}
+        />
+      )}
 
       {/* Confirm Delete Modal */}
       <ConfirmDeleteModal
